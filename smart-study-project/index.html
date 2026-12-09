@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Study Planner</title>
+<meta name="description" content="Plan tasks, schedule study sessions, track subjects and progress, and stay focused with a built-in Pomodoro timer.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Skip link for keyboard/screen reader users -->
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<div class="app">
+
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-mark" aria-hidden="true">◆</span>
+      <span class="brand-text">Study Planner</span>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Main navigation">
+      <button class="nav-item is-active" data-page="dashboard" type="button">
+        <span class="nav-icon" aria-hidden="true">🏠</span><span>Dashboard</span>
+      </button>
+      <button class="nav-item" data-page="tasks" type="button">
+        <span class="nav-icon" aria-hidden="true">✅</span><span>Tasks</span>
+      </button>
+      <button class="nav-item" data-page="schedule" type="button">
+        <span class="nav-icon" aria-hidden="true">📅</span><span>Schedule</span>
+      </button>
+      <button class="nav-item" data-page="subjects" type="button">
+        <span class="nav-icon" aria-hidden="true">📚</span><span>Subjects</span>
+      </button>
+      <button class="nav-item" data-page="pomodoro" type="button">
+        <span class="nav-icon" aria-hidden="true">⏱️</span><span>Pomodoro</span>
+      </button>
+      <button class="nav-item" data-page="notes" type="button">
+        <span class="nav-icon" aria-hidden="true">📝</span><span>Notes</span>
+      </button>
+      <button class="nav-item" data-page="progress" type="button">
+        <span class="nav-icon" aria-hidden="true">📈</span><span>Progress</span>
+      </button>
+      <button class="nav-item" data-page="settings" type="button">
+        <span class="nav-icon" aria-hidden="true">⚙️</span><span>Settings</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="streak-pill" title="Consecutive study days">
+        <span aria-hidden="true">🔥</span>
+        <span id="sidebarStreak">0</span> day streak
+      </div>
+    </div>
+  </aside>
+
+  <!-- Overlay for mobile sidebar -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ===================== MAIN ===================== -->
+  <div class="main-area">
+
+    <!-- Top bar (mobile hamburger + page title) -->
+    <header class="topbar">
+      <button class="hamburger" id="hamburgerBtn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar" type="button">
+        <span></span><span></span><span></span>
+      </button>
+      <h1 class="topbar-title" id="topbarTitle">Dashboard</h1>
+      <div class="topbar-spacer"></div>
+    </header>
+
+    <main id="main-content">
+
+      <!-- ===================== DASHBOARD PAGE ===================== -->
+      <section class="page is-active" id="page-dashboard" aria-labelledby="topbarTitle">
+        <div class="page-head">
+          <div>
+            <h2 class="greeting" id="greetingText">Good Morning, Student! 👋</h2>
+            <p class="today-date" id="todayDate"></p>
+          </div>
+          <button class="btn btn-primary" id="dashAddTaskBtn" type="button">+ Add Task</button>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-card">
+            <span class="stat-label">Total Tasks</span>
+            <span class="stat-value" id="statTotal">0</span>
+          </div>
+          <div class="stat-card stat-success">
+            <span class="stat-label">Completed</span>
+            <span class="stat-value" id="statCompleted">0</span>
+          </div>
+          <div class="stat-card stat-warning">
+            <span class="stat-label">Pending</span>
+            <span class="stat-value" id="statPending">0</span>
+          </div>
+          <div class="stat-card stat-streak">
+            <span class="stat-label">Study Streak</span>
+            <span class="stat-value"><span id="statStreak">0</span> <small>days</small></span>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="card">
+            <div class="card-head">
+              <h3>Today's Tasks</h3>
+            </div>
+            <ul class="task-list" id="todayTaskList"></ul>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Daily Study Goal</h3>
+            </div>
+            <div class="goal-box">
+              <div class="goal-row">
+                <label for="dailyGoalInput">Goal (minutes)</label>
+                <div class="goal-input-row">
+                  <input type="number" id="dailyGoalInput" min="5" step="5" aria-describedby="goalHelp">
+                  <button class="btn btn-ghost" id="saveGoalBtn" type="button">Save</button>
+                </div>
+              </div>
+              <p id="goalHelp" class="hint">Based on completed study sessions today.</p>
+              <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="goalProgressTrack">
+                <div class="progress-fill" id="goalProgressFill"></div>
+              </div>
+              <p class="goal-status" id="goalStatusText">0 / 0 minutes today</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== TASKS PAGE ===================== -->
+      <section class="page" id="page-tasks" aria-labelledby="topbarTitle">
+        <div class="page-head">
+          <h2 class="page-title">Tasks</h2>
+          <button class="btn btn-primary" id="tasksAddTaskBtn" type="button">+ Add Task</button>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Task views">
+          <button class="tab is-active" data-tab="all" role="tab" aria-selected="true" type="button">All</button>
+          <button class="tab" data-tab="today" role="tab" aria-selected="false" type="button">Today</button>
+          <button class="tab" data-tab="upcoming" role="tab" aria-selected="false" type="button">Upcoming</button>
+          <button class="tab" data-tab="completed" role="tab" aria-selected="false" type="button">Completed</button>
+        </div>
+
+        <div class="toolbar">
+          <div class="filter-group" role="group" aria-label="Filter tasks">
+            <button class="chip is-active" data-filter="all" type="button">All</button>
+            <button class="chip" data-filter="pending" type="button">Pending</button>
+            <button class="chip" data-filter="completed" type="button">Completed</button>
+            <button class="chip" data-filter="high" type="button">High Priority</button>
+          </div>
+          <div class="search-box">
+            <label for="taskSearchInput" class="sr-only">Search tasks</label>
+            <input type="search" id="taskSearchInput" placeholder="Search by task or subject…">
+          </div>
+        </div>
+
+        <ul class="task-list" id="tasksPageList"></ul>
+      </section>
+
+      <!-- ===================== SCHEDULE PAGE ===================== -->
+      <section class="page" id="page-schedule" aria-labelledby="topbarTitle">
+        <div class="page-head">
+          <h2 class="page-title">Schedule</h2>
+          <button class="btn btn-primary" id="addScheduleBtn" type="button">+ Add Session</button>
+        </div>
+        <div class="card">
+          <div id="scheduleContainer"></div>
+        </div>
+      </section>
+
+      <!-- ===================== SUBJECTS PAGE ===================== -->
+      <section class="page" id="page-subjects" aria-labelledby="topbarTitle">
+        <div class="page-head">
+          <h2 class="page-title">Subjects</h2>
+          <button class="btn btn-primary" id="addSubjectBtn" type="button">+ Add Subject</button>
+        </div>
+        <div class="grid-cards" id="subjectsContainer"></div>
+      </section>
+
+      <!-- ===================== POMODORO PAGE ===================== -->
+      <section class="page" id="page-pomodoro" aria-labelledby="topbarTitle">
+        <div class="page-head">
+          <h2 class="page-title">Pomodoro Timer</h2>
+        </div>
+
+        <div class="pomodoro-wrap">
+          <div class="card pomodoro-card">
+            <p class="pomodoro-mode" id="pomodoroModeLabel">Focus Session</p>
+            <div class="timer-ring" id="timerRing">
+              <span class="timer-display" id="timerDisplay">25:00</span>
+            </div>
+            <div class="timer-controls">
+              <button class="btn btn-primary" id="timerStartBtn" type="button">Start</button>
+              <button class="btn btn-ghost" id="timerPauseBtn" type="button" disabled>Pause</button>
+              <button class="btn btn-ghost" id="timerResetBtn" type="button">Reset</button>
+            </div>
+            <p class="hint" id="pomodoroSessionCount">Sessions completed today: 0</p>
+          </div>
+
+          <div class="card">
+            <h3>Timer Settings</h3>
+            <form id="pomodoroSettingsForm" class="form-grid">
+              <div class="field">
+                <label for="focusDurationInput">Focus duration (minutes)</label>
+                <input type="number" id="focusDurationInput" min="1" max="180" required>
+              </div>
+              <div class="field">
+                <label for="breakDurationInput">Break duration (minutes)</label>
+                <input type="number" id="breakDurationInput" min="1" max="60" required>
+              </div>
+              <button class="btn btn-secondary" type="submit">Save Settings</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== NOTES PAGE ===================== -->
+      <section class="page" id="page-notes" aria-labelledby="topbarTitle">
+        <div class="page-head">
+          <h2 class="page-title">Notes</h2>
+          <button class="btn btn-primary" id="addNoteBtn" type="button">+ Add Note</button>
+        </div>
+        <div class="toolbar">
+          <div class="search-box search-box-full">
+            <label for="noteSearchInput" class="sr-only">Search notes</label>
+            <input type="search" id="noteSearchInput" placeholder="Search notes by title or content…">
+          </div>
+        </div>
+        <div class="grid-cards" id="notesContainer"></div>
+      </section>
+
+      <!-- ===================== PROGRESS PAGE ===================== -->
+      <section class="page" id="page-progress" aria-labelledby="topbarTitle">
+        <div class="page-head">
+          <h2 class="page-title">Progress</h2>
+        </div>
+
+        <div class="card progress-overview">
+          <div class="circular-progress" id="overallCircle" style="--pct:0;">
+            <span id="overallPercentText">0%</span>
+          </div>
+          <div class="progress-overview-text">
+            <h3>Overall Study Progress</h3>
+            <p class="hint" id="overallProgressHint">0 of 0 tasks completed</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Progress by Subject</h3>
+          <div id="progressBySubject"></div>
+        </div>
+      </section>
+
+      <!-- ===================== SETTINGS PAGE ===================== -->
+      <section class="page" id="page-settings" aria-labelledby="topbarTitle">
+        <div class="page-head">
+          <h2 class="page-title">Settings</h2>
+        </div>
+
+        <div class="card">
+          <h3>Profile</h3>
+          <form id="profileForm" class="form-grid">
+            <div class="field">
+              <label for="profileNameInput">Display name</label>
+              <input type="text" id="profileNameInput" placeholder="Student">
+            </div>
+            <button class="btn btn-secondary" type="submit">Save Profile</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Appearance</h3>
+          <div class="theme-toggle-row">
+            <span>Theme</span>
+            <div class="theme-switch" role="group" aria-label="Theme selection">
+              <button class="theme-btn" data-theme="dark" type="button">🌙 Dark</button>
+              <button class="theme-btn is-active" data-theme="light" type="button">☀️ Light</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Data</h3>
+          <p class="hint">Export a backup of everything you've saved, or clear all local data to start fresh.</p>
+          <div class="settings-actions">
+            <button class="btn btn-secondary" id="exportDataBtn" type="button">Export Data (JSON)</button>
+            <button class="btn btn-danger" id="clearDataBtn" type="button">Clear All Data</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ===================== MODAL: ADD/EDIT TASK ===================== -->
+<div class="modal-overlay" id="taskModalOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+    <div class="modal-head">
+      <h3 id="taskModalTitle">Add Task</h3>
+      <button class="modal-close" data-close-modal="taskModalOverlay" aria-label="Close dialog" type="button">✕</button>
+    </div>
+    <form id="taskForm" class="form-grid" novalidate>
+      <input type="hidden" id="taskIdInput">
+      <div class="field">
+        <label for="taskTitleInput">Task title *</label>
+        <input type="text" id="taskTitleInput" required>
+      </div>
+      <div class="field">
+        <label for="taskSubjectInput">Subject *</label>
+        <select id="taskSubjectInput" required></select>
+      </div>
+      <div class="field field-full">
+        <label for="taskDescInput">Description</label>
+        <textarea id="taskDescInput" rows="3"></textarea>
+      </div>
+      <div class="field">
+        <label for="taskDueInput">Due date *</label>
+        <input type="date" id="taskDueInput" required>
+      </div>
+      <div class="field">
+        <label for="taskPriorityInput">Priority</label>
+        <select id="taskPriorityInput">
+          <option value="low">Low</option>
+          <option value="medium" selected>Medium</option>
+          <option value="high">High</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="taskTimeInput">Estimated study time (minutes)</label>
+        <input type="number" id="taskTimeInput" min="5" step="5" value="30">
+      </div>
+      <p class="form-error" id="taskFormError" role="alert"></p>
+      <div class="form-actions">
+        <button class="btn btn-ghost" type="button" data-close-modal="taskModalOverlay">Cancel</button>
+        <button class="btn btn-primary" type="submit" id="taskFormSubmit">Add Task</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== MODAL: ADD/EDIT SUBJECT ===================== -->
+<div class="modal-overlay" id="subjectModalOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="subjectModalTitle">
+    <div class="modal-head">
+      <h3 id="subjectModalTitle">Add Subject</h3>
+      <button class="modal-close" data-close-modal="subjectModalOverlay" aria-label="Close dialog" type="button">✕</button>
+    </div>
+    <form id="subjectForm" class="form-grid" novalidate>
+      <input type="hidden" id="subjectIdInput">
+      <div class="field field-full">
+        <label for="subjectNameInput">Subject name *</label>
+        <input type="text" id="subjectNameInput" required>
+      </div>
+      <div class="field field-full">
+        <label for="subjectColorInput">Color tag</label>
+        <input type="color" id="subjectColorInput" value="#4f46e5">
+      </div>
+      <p class="form-error" id="subjectFormError" role="alert"></p>
+      <div class="form-actions">
+        <button class="btn btn-ghost" type="button" data-close-modal="subjectModalOverlay">Cancel</button>
+        <button class="btn btn-primary" type="submit" id="subjectFormSubmit">Add Subject</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== MODAL: ADD/EDIT NOTE ===================== -->
+<div class="modal-overlay" id="noteModalOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="noteModalTitle">
+    <div class="modal-head">
+      <h3 id="noteModalTitle">Add Note</h3>
+      <button class="modal-close" data-close-modal="noteModalOverlay" aria-label="Close dialog" type="button">✕</button>
+    </div>
+    <form id="noteForm" class="form-grid" novalidate>
+      <input type="hidden" id="noteIdInput">
+      <div class="field field-full">
+        <label for="noteTitleInput">Note title *</label>
+        <input type="text" id="noteTitleInput" required>
+      </div>
+      <div class="field field-full">
+        <label for="noteContentInput">Content *</label>
+        <textarea id="noteContentInput" rows="5" required></textarea>
+      </div>
+      <p class="form-error" id="noteFormError" role="alert"></p>
+      <div class="form-actions">
+        <button class="btn btn-ghost" type="button" data-close-modal="noteModalOverlay">Cancel</button>
+        <button class="btn btn-primary" type="submit" id="noteFormSubmit">Add Note</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== MODAL: ADD SCHEDULE SESSION ===================== -->
+<div class="modal-overlay" id="scheduleModalOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="scheduleModalTitle">
+    <div class="modal-head">
+      <h3 id="scheduleModalTitle">Add Study Session</h3>
+      <button class="modal-close" data-close-modal="scheduleModalOverlay" aria-label="Close dialog" type="button">✕</button>
+    </div>
+    <form id="scheduleForm" class="form-grid" novalidate>
+      <div class="field">
+        <label for="scheduleSubjectInput">Subject *</label>
+        <select id="scheduleSubjectInput" required></select>
+      </div>
+      <div class="field">
+        <label for="scheduleTopicInput">Topic</label>
+        <input type="text" id="scheduleTopicInput">
+      </div>
+      <div class="field">
+        <label for="scheduleDateInput">Date *</label>
+        <input type="date" id="scheduleDateInput" required>
+      </div>
+      <div class="field">
+        <label for="scheduleStartInput">Start time *</label>
+        <input type="time" id="scheduleStartInput" required>
+      </div>
+      <div class="field">
+        <label for="scheduleEndInput">End time *</label>
+        <input type="time" id="scheduleEndInput" required>
+      </div>
+      <p class="form-error" id="scheduleFormError" role="alert"></p>
+      <div class="form-actions">
+        <button class="btn btn-ghost" type="button" data-close-modal="scheduleModalOverlay">Cancel</button>
+        <button class="btn btn-primary" type="submit">Add Session</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== CONFIRM DIALOG (generic) ===================== -->
+<div class="modal-overlay" id="confirmModalOverlay">
+  <div class="modal modal-sm" role="alertdialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-head">
+      <h3 id="confirmModalTitle">Are you sure?</h3>
+      <button class="modal-close" data-close-modal="confirmModalOverlay" aria-label="Close dialog" type="button">✕</button>
+    </div>
+    <p id="confirmModalMessage" class="hint"></p>
+    <div class="form-actions">
+      <button class="btn btn-ghost" type="button" data-close-modal="confirmModalOverlay">Cancel</button>
+      <button class="btn btn-danger" id="confirmModalConfirmBtn" type="button">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+<script src="script.js"></script>
+</body>
+</html>

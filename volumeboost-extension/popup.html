@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Volume & Speed Boost</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Media Controller</h1>
+      <p class="subtitle">Boost volume & adjust speed</p>
+    </header>
+
+    <div class="control-card">
+      <div class="control-header">
+        <span class="label"> Volume Boost</span>
+        <span class="value" id="volVal">100%</span>
+      </div>
+      <input type="range" id="volume" min="0" max="400" value="100">
+      <div class="range-labels">
+        <span>0%</span>
+        <span>400%</span>
+      </div>
+    </div>
+
+    <div class="control-card">
+      <div class="control-header">
+        <span class="label"> Playback Speed</span>
+        <span class="value" id="speedVal">1.0x</span>
+      </div>
+      <input type="range" id="speed" min="25" max="400" value="100">
+      <div class="range-labels">
+        <span>0.25x</span>
+        <span>4.0x</span>
+      </div>
+    </div>
+
+    <div class="warning" id="warning">
+      ⚠️ High boost may distort audio or affect hearing
+    </div>
+
+    <footer>Created By Pankaj Kumar Rajput </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
